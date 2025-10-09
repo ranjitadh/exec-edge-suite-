@@ -1,16 +1,12 @@
 import { useState, useEffect } from "react";
 import { ExecutiveButton } from "@/components/ui/executive-button";
-import { MessageSquare, Target, BarChart3, Settings, Zap, TrendingUp, Users, Brain, Trophy, Clock, Crown, Lock, CheckCircle, LogOut } from "lucide-react";
+import { MessageSquare, Target, Settings, Zap, Brain, Trophy, CheckCircle, LogOut } from "lucide-react";
 import StrategyCopilot from "@/components/ai-copilot/strategy-copilot";
 import SubscriptionScreen from "@/components/subscription/subscription-screen";
 import SubscriptionStatus from "@/components/subscription/subscription-status";
 import PerformanceHabits from "@/components/dashboard/performance-habits";
 import ScenarioLibrary from "@/components/dashboard/scenario-library";
-import { AchievementSystem } from "./achievement-system";
-import { StreakTracker } from "./streak-tracker";
 import { AchievementNotification } from './achievement-notification';
-import { SmartReminders } from './smart-reminders';
-import { PersonalChallenges } from './personal-challenges';
 import { TrialStatus } from './trial-status';
 import { useUser } from '@/contexts/user-context';
 import { cn } from "@/lib/utils";
@@ -18,7 +14,6 @@ import apexLogo from "@/assets/apex-logo-final-new.png";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import DemoBanner from "@/components/admin/demo-banner";
 
 interface ExecutiveDashboardProps {
   userRole: string;
@@ -28,14 +23,12 @@ interface ExecutiveDashboardProps {
 }
 
 export default function ExecutiveDashboard({ userRole, userObjective, tier, onUpgrade }: ExecutiveDashboardProps) {
-  const { hasActiveAccess, userData } = useUser();
+  const { userData } = useUser();
   const navigate = useNavigate();
   const [showStrategyCopilot, setShowStrategyCopilot] = useState(false);
   const [showPerformanceHabits, setShowPerformanceHabits] = useState(false);
   const [showScenarioLibrary, setShowScenarioLibrary] = useState(false);
   const [showSubscription, setShowSubscription] = useState(false);
-  const [showAchievements, setShowAchievements] = useState(true);
-  const [showStreaks, setShowStreaks] = useState(true);
   const [unlockedAchievement, setUnlockedAchievement] = useState(null);
 
   // Mock habits data for achievement system
@@ -138,7 +131,7 @@ export default function ExecutiveDashboard({ userRole, userObjective, tier, onUp
 
   if (showStrategyCopilot) {
     return (
-      <div className="animate-fade-in">
+      <div>
         <StrategyCopilot 
           onBack={() => setShowStrategyCopilot(false)}
           onHome={goHome}
@@ -152,7 +145,7 @@ export default function ExecutiveDashboard({ userRole, userObjective, tier, onUp
 
   if (showPerformanceHabits) {
     return (
-      <div className="animate-fade-in">
+      <div>
         <PerformanceHabits 
           onBack={() => setShowPerformanceHabits(false)}
           onHome={goHome}
@@ -164,7 +157,7 @@ export default function ExecutiveDashboard({ userRole, userObjective, tier, onUp
 
   if (showScenarioLibrary) {
     return (
-      <div className="animate-fade-in">
+      <div>
         <ScenarioLibrary 
           onBack={() => setShowScenarioLibrary(false)}
           onHome={goHome}
@@ -176,7 +169,7 @@ export default function ExecutiveDashboard({ userRole, userObjective, tier, onUp
 
   if (showSubscription) {
     return (
-      <div className="animate-fade-in">
+      <div>
         <SubscriptionScreen 
           onBack={() => setShowSubscription(false)}
           onSubscribe={(selectedTier) => {
@@ -252,41 +245,29 @@ export default function ExecutiveDashboard({ userRole, userObjective, tier, onUp
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <ExecutiveButton
             variant="outline"
-            onClick={() => hasActiveAccess() ? setShowStrategyCopilot(true) : setShowSubscription(true)}
+            onClick={() => setShowStrategyCopilot(true)}
             className="h-20 flex-col space-y-2 relative"
-            disabled={!hasActiveAccess()}
           >
             <MessageSquare className="w-6 h-6" />
             <span>AI Strategy Co-pilot</span>
-            {!hasActiveAccess() && (
-              <Crown className="w-4 h-4 absolute top-2 right-2 text-amber-500" />
-            )}
           </ExecutiveButton>
           
           <ExecutiveButton
             variant="outline"
-            onClick={() => hasActiveAccess() ? setShowScenarioLibrary(true) : setShowSubscription(true)}
+            onClick={() => setShowScenarioLibrary(true)}
             className="h-20 flex-col space-y-2 relative"
-            disabled={!hasActiveAccess()}
           >
             <Target className="w-6 h-6" />
             <span>Scenario Library</span>
-            {!hasActiveAccess() && (
-              <Crown className="w-4 h-4 absolute top-2 right-2 text-amber-500" />
-            )}
           </ExecutiveButton>
           
           <ExecutiveButton
             variant="outline"
-            onClick={() => hasActiveAccess() ? setShowPerformanceHabits(true) : setShowSubscription(true)}
+            onClick={() => setShowPerformanceHabits(true)}
             className="h-20 flex-col space-y-2 relative"
-            disabled={!hasActiveAccess()}
           >
             <Trophy className="w-6 h-6" />
             <span>Performance Habits</span>
-            {!hasActiveAccess() && (
-              <Crown className="w-4 h-4 absolute top-2 right-2 text-amber-500" />
-            )}
           </ExecutiveButton>
         </div>
 
@@ -343,29 +324,6 @@ export default function ExecutiveDashboard({ userRole, userObjective, tier, onUp
           onUpgrade={() => setShowSubscription(true)}
           onCancel={() => console.log('Trial canceled')}
         />
-
-        {/* Access Control for Premium Features */}
-        {!hasActiveAccess() && (
-          <div className="executive-card p-6 shadow-lg bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-200">
-            <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center">
-                <Lock className="w-6 h-6 text-amber-600" />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-lg font-bold text-amber-900 mb-2">Premium Features Locked</h3>
-                <p className="text-amber-800">
-                  Get full access to all training modules, advanced scenarios, and AI coaching features.
-                </p>
-              </div>
-              <ExecutiveButton
-                variant="primary"
-                onClick={() => setShowSubscription(true)}
-              >
-                Get Access
-              </ExecutiveButton>
-            </div>
-          </div>
-        )}
 
         {/* Real Habit Tracker */}
         <div className="space-y-6">
